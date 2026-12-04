@@ -1,0 +1,5 @@
+{
+  "name": "ZCode",
+  "description": "Runs Cindy tasks with the ZCode agent (Z.ai's GLM coding agent) installed and signed in on this computer.",
+  "whenToUse": "Use when the user wants a task carried out by ZCode, the Z.ai / Zhipu GLM coding agent, or by the GLM models of a ZCode coding plan."
+}

@@ -1,0 +1,5 @@
+{
+  "name": "ZCode",
+  "description": "使用本机安装并已登录的 ZCode（智谱 / Z.ai 的 GLM 编程智能体）运行 Cindy 任务。",
+  "whenToUse": "用户想让 ZCode、智谱 / Z.ai 的 GLM 编程智能体，或 ZCode 套餐里的 GLM 模型来执行任务时找我。"
+}
