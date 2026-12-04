@@ -133,11 +133,12 @@ describe('the relay between Cindy and the bridge', () => {
     const entry = startEntry(w);
     await handshake(entry);
 
-    // 1. The folder of the session reaches ZCode as this computer spells it.
+    // 1. The folder of the session reaches ZCode as this computer spells it, which is a change
+    //    only on Windows; elsewhere it is passed on exactly as Cindy wrote it.
     entry.send({ jsonrpc: '2.0', id: 2, method: 'session/new', params: { cwd: cindyFolder, mcpServers: [] } });
     const created = await entry.until((message) => message.id === 2, 20_000);
     assert.equal(created.result.sessionId, SESSION);
-    assert.deepEqual(asked(w).find((item) => item.method === 'session/new').params, { cwd: nativeFolder, mcpServers: [] });
+    assert.deepEqual(asked(w).find((item) => item.method === 'session/new').params, { cwd: isWin ? nativeFolder : cindyFolder, mcpServers: [] });
 
     // 2. Working modes: ZCode's ids become Cindy's on the way here …
     const mode = created.result.configOptions.find((option) => option.category === 'mode');

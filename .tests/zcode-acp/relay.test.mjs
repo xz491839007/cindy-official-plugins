@@ -175,6 +175,16 @@ describe('the folder of a session', () => {
     assert.equal(relay.nativeFolder(message), false);
     assert.equal(message.params.cwd, cindyFolder);
   });
+
+  test('goes through the line relay in pieces, with its line ending kept', async (t) => {
+    // Windows is put on here, so that this runs the same way on every computer.
+    withPlatform(t, 'win32');
+    const newSession = { jsonrpc: '2.0', id: 1, method: 'session/new', params: { cwd: cindyFolder, mcpServers: [] } };
+    const whole = line(newSession, '\r\n');
+    const cut = 30;
+    const out = await through('to-agent', fresh(), [whole.subarray(0, cut), whole.subarray(cut, cut + 7), whole.subarray(cut + 7)]);
+    assert.equal(out.toString('utf8'), line({ ...newSession, params: { cwd: nativeFolder, mcpServers: [] } }, '\r\n').toString('utf8'));
+  });
 });
 
 describe("Cindy's briefing in the first message", () => {
@@ -253,16 +263,22 @@ describe('the line relay', () => {
   });
 
   test('a line that arrives in pieces is reassembled, rewritten and closed with its own line ending', async () => {
-    const state = fresh();
-    const whole = line({ jsonrpc: '2.0', id: 1, method: 'session/new', params: { cwd: cindyFolder, mcpServers: [] } }, '\r\n');
-    const cut = 30;
-    const out = await through('to-agent', state, [whole.subarray(0, cut), whole.subarray(cut, cut + 7), whole.subarray(cut + 7)]);
-    const expected = `${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'session/new', params: { cwd: nativeFolder, mcpServers: [] } })}\r\n`;
-    assert.equal(out.toString('utf8'), expected);
-    // A line without a newline at the end is flushed when the input ends.
-    const tail = line({ jsonrpc: '2.0', id: 2, method: 'session/new', params: { cwd: cindyFolder } }).subarray(0, -1);
-    const out2 = await through('to-agent', state, [tail]);
-    assert.equal(out2.toString('utf8'), `${JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'session/new', params: { cwd: nativeFolder } })}\n`);
+    // Cindy's briefing moves behind the request: a rewriting that every computer makes.
+    const briefing = { type: 'text', text: '# Maker Memory\n\n…rules of the memory…' };
+    const request = { type: 'text', text: '把这几个问题修复下' };
+    const firstMessage = (id, prompt, ending = '\r\n') => line({ jsonrpc: '2.0', id, method: 'session/prompt', params: { sessionId: 's', prompt } }, ending);
+    const whole = firstMessage(1, [briefing, request]);
+    // The first cut falls one byte into the character "…", which takes three.
+    const cut = whole.indexOf(Buffer.from('…', 'utf8')) + 1;
+    assert.equal(whole[cut] & 0xc0, 0x80, 'the cut is inside a character');
+    const out = await through('to-agent', fresh(), [whole.subarray(0, cut), whole.subarray(cut, cut + 7), whole.subarray(cut + 7)]);
+    assert.equal(out.toString('utf8'), firstMessage(1, [request, briefing]).toString('utf8'));
+
+    // A line without its newline is flushed when the input ends, and gets one.
+    const tail = firstMessage(2, [briefing, request], '\n').subarray(0, -1);
+    assert.equal(tail.includes(13), false);
+    const out2 = await through('to-agent', fresh(), [tail]);
+    assert.equal(out2.toString('utf8'), `${firstMessage(2, [request, briefing], '\n').toString('utf8')}`);
   });
 
   test('text that does not parse or makes no sense is forwarded unchanged', async () => {
