@@ -1,0 +1,10 @@
+{
+  "bridge": {
+    "name": "zcode-acp-server",
+    "version": "0.103.1"
+  },
+  "keyring": {
+    "version": "2.1.2"
+  },
+  "builtAt": "2026-12-03T10:49:32.327Z"
+}

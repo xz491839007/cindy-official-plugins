@@ -1,0 +1,7 @@
+{
+  "name": "zcode-acp-server",
+  "version": "0.103.1",
+  "private": true,
+  "description": "Build output of build/build-adapter.mjs; the bridge reads its version from here.",
+  "license": "Apache-2.0"
+}

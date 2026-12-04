@@ -1,0 +1,10 @@
+import './zcode-acp/relay.test.mjs';
+import './zcode-acp/models.test.mjs';
+import './zcode-acp/launch.test.mjs';
+import './zcode-acp/index.test.mjs';
+import './zcode-acp/acp-client.test.mjs';
+import './zcode-acp/worker.test.mjs';
+import './zcode-acp/entry.test.mjs';
+import './zcode-acp/logic-page.test.mjs';
+import './zcode-acp/settings-page.test.mjs';
+import './zcode-acp/manifest.test.mjs';

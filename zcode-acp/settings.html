@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  /* Colours come from the tokens Cindy injects (they follow Light / Dark and custom
+     themes). Fallbacks are only for an old host. The page background and
+     color-scheme are left to the host on purpose. */
+  body {
+    margin: 0;
+    padding: 16px;
+    font: 13px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--text-primary, #1a1a1a);
+  }
+  [hidden] { display: none !important; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .title { font-size: 14px; font-weight: 600; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; flex: none;
+    height: 22px; padding: 0 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 500;
+    background: var(--surface-chip, #efefec);
+    color: var(--text-secondary, #5c5c58);
+  }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .badge[data-tone="success"] { color: var(--status-success, #2f7d4f); }
+  .badge[data-tone="error"] { color: var(--error-fg, #b42318); }
+  .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 12px 0 0; }
+  .facts dt { color: var(--text-secondary, #5c5c58); }
+  .facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  .note { margin: 12px 0 0; color: var(--text-secondary, #5c5c58); }
+  .note[data-tone="error"] { color: var(--error-fg, #b42318); }
+  .detail { margin: 8px 0 0; color: var(--text-tertiary, #8a8a86); font-size: 12px; overflow-wrap: anywhere; }
+  .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 16px 0 0; }
+  button {
+    height: 32px; padding: 0 16px; border-radius: 999px;
+    border: 1px solid var(--border-default, #e4e4e0);
+    background: transparent; color: var(--text-primary, #1a1a1a);
+    font: inherit; font-weight: 500; cursor: pointer;
+    transition: background-color var(--motion-fast, 120ms) var(--motion-ease-out, ease-out);
+  }
+  button:hover:not(:disabled) { background: var(--surface-chip, #efefec); }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button:focus-visible { outline: 2px solid var(--focus-ring, #4c8bf5); outline-offset: 2px; }
+  .hint { color: var(--text-secondary, #5c5c58); font-size: 12px; }
+  .paths { margin: 16px 0 0; padding: 12px; border: 1px solid var(--border-default, #e4e4e0); border-radius: 12px; }
+  .field { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 12px; margin-top: 8px; }
+  .field:first-child { margin-top: 0; }
+  .field > span { color: var(--text-secondary, #5c5c58); }
+  .field input {
+    box-sizing: border-box; width: 100%; min-width: 0; height: 32px; padding: 0 10px;
+    border: 1px solid var(--border-default, #e4e4e0); border-radius: 8px;
+    background: transparent; color: var(--text-primary, #1a1a1a);
+    font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .field input:focus-visible { outline: 2px solid var(--focus-ring, #4c8bf5); outline-offset: 2px; }
+  .field input::placeholder { color: var(--text-tertiary, #8a8a86); }
+  .paths .note { margin: 8px 0 0; font-size: 12px; }
+  .paths .actions { margin: 12px 0 0; }
+  .foot { margin: 16px 0 0; color: var(--text-tertiary, #8a8a86); font-size: 12px; }
+  .foot a { color: inherit; }
+  @media (max-width: 420px) {
+    .field { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .facts { grid-template-columns: minmax(0, 1fr); }
+    .facts dt { margin-top: 4px; }
+  }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div class="title">ZCode</div>
+    <span class="badge" id="badge" role="status" aria-live="polite"></span>
+  </div>
+
+  <p class="note" id="status-note"></p>
+
+  <dl class="facts">
+    <dt data-text="fact-zcode">ZCode</dt><dd class="mono" id="zcode-path"></dd>
+    <dt data-text="fact-runtime">Runtime</dt><dd id="runtime"></dd>
+    <dt data-text="fact-models">Models</dt><dd id="models"></dd>
+  </dl>
+  <p class="detail" id="detail"></p>
+
+  <div class="paths">
+    <label class="field">
+      <span data-text="zcode-path-label">ZCode path</span>
+      <input id="zcode-input" type="text" spellcheck="false" autocomplete="off">
+    </label>
+    <label class="field">
+      <span data-text="node-path-label">Node.js runtime</span>
+      <input id="node-input" type="text" spellcheck="false" autocomplete="off">
+    </label>
+    <p class="note" data-text="paths-note"></p>
+    <div class="actions">
+      <button type="button" id="save" data-text="save" disabled>Save</button>
+      <button type="button" id="auto" data-text="auto" disabled>Use auto-detect</button>
+      <span class="hint" id="config-hint" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="button" id="recheck" data-text="recheck" disabled>Check again</button>
+    <button type="button" id="manage" data-text="manage" hidden>Manage in Model Providers</button>
+    <span class="hint" id="hint" role="status" aria-live="polite"></span>
+  </div>
+  <p class="note" data-text="usage-note"></p>
+  <p class="foot"><span id="versions"></span> <a href="https://github.com/william0wang/zcode-acp" data-text="bridge-link">About the open-source bridge</a></p>
+
+  <script src="/settings.js"></script>
+</body>
+</html>

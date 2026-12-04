@@ -1,0 +1,5 @@
+{
+  "name": "ZCode",
+  "description": "このコンピューターにインストールされ、サインイン済みの ZCode（Z.ai の GLM コーディングエージェント）で Cindy のタスクを実行します。",
+  "whenToUse": "ZCode、Z.ai / Zhipu の GLM コーディングエージェント、または ZCode プランの GLM モデルにタスクを実行させたいときに使用します。"
+}

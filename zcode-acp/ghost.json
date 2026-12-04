@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 3,
+  "id": "zcode-acp",
+  "name": "ZCode",
+  "description": "Runs Cindy tasks with the ZCode agent (Z.ai's GLM coding agent) installed and signed in on this computer.",
+  "version": "0.1.1",
+  "releaseNotes": "First release. Runs Cindy tasks with the agent of the ZCode desktop app that is installed and signed in on this computer: the models of the signed-in account with their reasoning levels, Build, Edit and Plan modes, and ZCode's permission prompts shown in Cindy. Tasks stay on this computer and use the ZCode plan's quota.",
+  "minCindyVersion": "0.1.155",
+  "icon": "assets/icon.png",
+  "readme": {
+    "en": "README.md",
+    "zh-CN": "README.zh-CN.md"
+  },
+  "locales": {
+    "en": "locales/en.json",
+    "zh-CN": "locales/zh-CN.json",
+    "ja": "locales/ja.json",
+    "ko": "locales/ko.json"
+  },
+  "entry": "main.js",
+  "launch": "resident",
+  "settingsHtml": "settings.html",
+  "node": {
+    "entry": "worker.js",
+    "protocol": "json-rpc-stdio",
+    "lifecycle": "on-demand",
+    "idleTimeoutSeconds": 60,
+    "entries": [
+      "zcode-acp.js"
+    ]
+  },
+  "harnesses": [
+    {
+      "id": "zcode",
+      "name": "ZCode",
+      "description": "Runs tasks with the ZCode agent installed on this computer, signed in with your Z.ai account.",
+      "protocol": "acp",
+      "entry": "zcode-acp.js",
+      "locales": {
+        "zh-CN": {
+          "name": "ZCode",
+          "description": "使用本机安装、已登录的 ZCode 智能体运行任务。"
+        }
+      }
+    }
+  ],
+  "author": "xz491839007",
+  "whenToUse": "Use when the user wants a task carried out by ZCode, the Z.ai / Zhipu GLM coding agent, or by the GLM models of a ZCode coding plan."
+}
